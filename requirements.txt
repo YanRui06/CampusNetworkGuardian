@@ -1,0 +1,5 @@
+# Web框架
+flask>=2.3.0
+
+# HTTP请求库
+requests>=2.31.0

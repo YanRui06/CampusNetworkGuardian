@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校园网守护者 - 控制台</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌐</text></svg>">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🌐 校园网守护者</h1>
+            <p class="subtitle">智能监控网络状态，自动重连校园网</p>
+        </header>
+
+        <main class="main-content">
+            <!-- 状态卡片 -->
+            <div class="status-card">
+                <div class="status-header">
+                    <span class="status-icon">📊</span>
+                    <span class="status-title">运行状态</span>
+                </div>
+                <div class="status-content">
+                    <span class="status-value {{ 'status-running' if running else 'status-stopped' if status == '已停止' else 'status-warning' }}">
+                        {{ status }}
+                    </span>
+                    <div class="status-indicator {{ 'indicator-running' if running else 'indicator-stopped' if status == '已停止' else 'indicator-warning' }}"></div>
+                </div>
+            </div>
+
+            <!-- 控制面板 -->
+            <div class="control-panel">
+                <h3>⚡ 控制面板</h3>
+                <div class="button-group">
+                    <form method="post" action="/start" style="display:inline;">
+                        <button type="submit" class="btn btn-primary" {% if running %}disabled{% endif %}>
+                            <span class="btn-icon">▶️</span>
+                            {{ '运行中...' if running else '启动监控' }}
+                        </button>
+                    </form>
+                    <form method="post" action="/stop" style="display:inline;">
+                        <button type="submit" class="btn btn-danger" {% if not running %}disabled{% endif %}>
+                            <span class="btn-icon">⏹️</span>
+                            停止监控
+                        </button>
+                    </form>
+                    <button type="button" class="btn btn-info" onclick="testConnection()">
+                        <span class="btn-icon">🔍</span>
+                        <span id="test-btn-text">测试网络</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 账号设置 -->
+            <div class="settings-panel">
+                <h3>⚙️ 账号设置</h3>
+                <form method="post" action="/set_account" class="settings-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="user_account">学号/账号</label>
+                            <input type="text" id="user_account" name="user_account" value="{{ user_account }}" 
+                                   placeholder="请输入学号" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="user_password">密码</label>
+                            <input type="password" id="user_password" name="user_password" value="{{ user_password }}" 
+                                   placeholder="请输入密码" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="user_ip">用户IP</label>
+                            <input type="text" id="user_ip" name="user_ip" value="{{ user_ip }}" 
+                                   placeholder="请输入IP地址" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success">
+                        <span class="btn-icon">💾</span>
+                        保存设置
+                    </button>
+                </form>
+            </div>
+
+            <!-- 统计信息 -->
+            <div class="stats-panel">
+                <h3>📈 统计信息</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span class="stat-label">运行时长</span>
+                        <span class="stat-value" id="uptime">{{ uptime }}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">重连次数</span>
+                        <span class="stat-value" id="reconnect-count">{{ reconnect_count }}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">成功率</span>
+                        <span class="stat-value" id="success-rate">{{ success_rate }}%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 日志面板 -->
+            <div class="log-panel">
+                <div class="log-header">
+                    <h3>📝 运行日志</h3>
+                    <div class="log-controls">
+                        <button type="button" class="btn btn-small" onclick="clearLogs()">清空日志</button>
+                        <button type="button" class="btn btn-small" onclick="toggleAutoScroll()" id="autoscroll-btn">
+                            自动滚动: 开
+                        </button>
+                    </div>
+                </div>
+                <div id="logbox" class="log-content">
+                    <div class="log-loading">正在加载日志...</div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>© 2024 校园网自动重连工具 | 最后更新: <span id="last-update">{{ last_update }}</span></p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
