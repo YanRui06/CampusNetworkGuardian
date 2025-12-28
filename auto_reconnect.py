@@ -212,7 +212,8 @@ def stop():
 
 @app.route("/set_account", methods=["POST"])
 def set_account():
-    """设置账号密码""", user_ip
+    """设置账号密码"""
+    global user_account, user_password, user_ip
     
     new_account = request.form.get("user_account", "").strip()
     new_password = request.form.get("user_password", "").strip()
@@ -224,8 +225,7 @@ def set_account():
         user_ip = new_ip
         add_log(f"账号设置已更新: {user_account[:3]}***", "success")
     else:
-        add_log("账号、密码或IP
-        add_log("账号或密码不能为空", "error")
+        add_log("账号、密码或IP不能为空", "error")
         
     return redirect(url_for('index'))
 
@@ -245,15 +245,15 @@ def save_config():
         add_log(f"保存配置失败: {e}", "error")
 
 def load_config():
-    """从文件加载配置""", user_ip
+    """从文件加载配置"""
+    global user_account, user_password, user_ip
     
     try:
         with open('user_config.json', 'r', encoding='utf-8') as f:
             config = json.load(f)
             user_account = config.get('user_account', user_account)
             user_password = config.get('user_password', user_password)
-            user_ip = config.get('user_ip', user_ip
-            user_password = config.get('user_password', user_password)
+            user_ip = config.get('user_ip', user_ip)
             add_log("配置文件加载成功", "success")
     except FileNotFoundError:
         add_log("配置文件不存在，使用默认配置", "info")
